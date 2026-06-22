@@ -9,11 +9,14 @@ services:
         deploy:
             replicas: 2
         networks:
-            - notebookum-network
+            - redum
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.user.rule=Host(`user.internal`)"
+            - "traefik.http.routers.user.rule=Host(`user.universidad.localhost`)"
+            - "traefik.http.routers.user.entrypoints=https"
+            - "traefik.http.routers.user.tls=true"
             - "traefik.http.services.user.loadbalancer.server.port=5004"
+            - "traefik.docker.network=redum"
             # CIRCUIT BREAKER PATTERN
             - "traefik.http.middlewares.cb-user.circuitbreaker.expression=NetworkErrorRatio() > 0.5"
             # BULKHEAD PATTERN
@@ -28,5 +31,5 @@ services:
             - PERSISTENCE_URL=http://persistence:5003
 
 networks:
-    notebookum-network:
+    redum:
         external: true
